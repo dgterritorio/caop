@@ -591,7 +591,41 @@ De seguida, vamos adicionar quer ao novo troço, quer a todos os troços que del
 
 **Gerar outputs e validar**
 
-Nesta fase, o processo está completo e podemos desactivar a edição de todas as camadas. Antes de darmos o processo por finalizado, devemos correr as ferramentas para gerar os novos polígonos e validar os resultados descritas em secções abaixo. 
+Nesta fase, o processo está completo e podemos desactivar a edição de todas as camadas. Antes de darmos o processo por finalizado, devemos correr as ferramentas para gerar os novos polígonos e validar os resultados descritas em secções abaixo.
+
+**Passo extra para o Euroboundaries**
+
+Na produção dos outputs EuroBoundaries, os limites do país (linha de costa e fronteira com Espanha) não vêm da CAOP, mas da tabela `euroboundaries.ebm_trocos_fixos`, que já foi generalizada e não se pode alterar de forma significativa. Os troços da CAOP, depois de generalizados, são ajustados para terminar nos **extremos (pontos iniciais ou finais)** dos troços fixos mais próximos. Por isso, se um novo troço criado na divisão da união de freguesias terminar na costa ou na fronteira com Espanha, o troço fixo nesse local tem de ser cortado manualmente, para que exista um extremo onde o novo troço se possa "agarrar". Caso contrário, o novo troço será ligado ao extremo existente mais próximo, que pode estar a vários quilómetros, deformando os polígonos resultantes.
+
+01. No painel **Navegador**, na ligação à base de dados CAOP, abrir o schema `euroboundaries` e arrastar a tabela `ebm_trocos_fixos` para o mapa.
+
+00. Usando as ferramentas de navegação, ampliar até ao ponto onde o novo troço intersecta a costa ou a fronteira. Pode ser útil desactivar os troços de 3ª ordem para ser mais fácil visualizar os elemento da camada `ebm_trocos_fixos`.
+
+00. No painel **Camadas**, seleccionar a camada `ebm_trocos_fixos` e ligar a edição da mesma.
+
+    ![alt text](imagens/image-35.png)
+
+00. Com uma ferramenta de selecção (e.g. **Selecionar por área**), seleccionar o troço fixo a cortar.
+
+    ![alt text](imagens/image-37.png)
+
+00. Na **Barra de Digitalização Avançada**, activar a ferramenta nativa do QGIS **Dividir elementos**. Neste caso não é necessário usar a ferramenta do CAOP Tools, porque esta camada não tem fontes nem troços parentes associados.
+
+00. Desenhar uma linha que atravesse o troço fixo o mais próximo possível do extremo do novo troço. Clicar com o botão direito do rato para terminar.
+
+    **Nota:** Não é necessário que o ponto de corte coincida ao milímetro com o extremo do novo troço, uma vez que o processo de geração do EuroBoundaries faz esse ajuste. Basta que o corte esteja no local expectável para o troço generalizado se ajustar.
+
+    ![alt text](imagens/image-36.png)
+
+00. Repetir para cada extremo de um novo troço que toque na costa ou na fronteira.
+
+    **Nota:** No caso do novo troço atravessar ilhas, há que fazer mais que um corte nos troços fixos.
+
+    ![alt text](imagens/image-41.png)
+
+00. Na **Barra de Digitalização**, carregar em **Guardar as edições da camada**.
+
+
 
 :::
 
