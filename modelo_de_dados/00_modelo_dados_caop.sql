@@ -299,6 +299,44 @@ CREATE TABLE base.lig_raa_cen_ori_troco_fonte (
 	fonte_id uuid REFERENCES base.fonte(identificador)
 );
 
+-- garantir que não há duplicados nas ligações entre os troços e as fontes
+ALTER TABLE IF EXISTS base.lig_cont_troco_fonte
+    ADD CONSTRAINT inexistencia_de_duplicados_cont UNIQUE (troco_id, fonte_id);
+
+ALTER TABLE IF EXISTS base.lig_ram_troco_fonte
+    ADD CONSTRAINT inexistencia_de_duplicados_ram UNIQUE (troco_id, fonte_id);
+
+ALTER TABLE IF EXISTS base.lig_raa_cen_ori_troco_fonte
+    ADD CONSTRAINT inexistencia_de_duplicados_raa_cen_ori UNIQUE (troco_id, fonte_id);
+
+ALTER TABLE IF EXISTS base.lig_raa_oci_troco_fonte
+    ADD CONSTRAINT inexistencia_de_duplicados_raa_oci UNIQUE (troco_id, fonte_id);
+
+-- Evitar a execução da constraint ignorando adicionar a linha em questão.
+
+CREATE OR REPLACE FUNCTION base.ignore_conflicting_insert()
+RETURNS trigger AS $$
+BEGIN
+    -- Verificar se a combinação (troco_id, fonte_id) já existe
+    IF EXISTS (
+        SELECT 1
+        FROM base.lig_cont_troco_fonte
+        WHERE troco_id = NEW.troco_id
+          AND fonte_id = NEW.fonte_id
+    ) THEN
+        -- Devolve NULL para ignorar o insert
+        RETURN NULL;
+    END IF;
+
+    RETURN NEW; -- executa o insert
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_ignore_conflicting_insert
+BEFORE INSERT ON base.lig_cont_troco_fonte,
+FOR EACH ROW
+EXECUTE FUNCTION base.ignore_conflicting_insert();
+
 CREATE SCHEMA VERSIONING;
 
 -- Ideia, adicionar um genero de tag, com uma data especifica para guardar as releases.
@@ -321,9 +359,9 @@ CREATE ROLE visualizador;
 
 -- Permissões ao nivel do administrador
 GRANT ALL ON DATABASE caop TO administrador;
-GRANT ALL ON SCHEMA dominios, base, versioning, public TO administrador;
-GRANT ALL ON ALL TABLES IN SCHEMA dominios, base, VERSIONING TO administrador;
-GRANT ALL ON ALL SEQUENCES IN SCHEMA dominios, base, VERSIONING TO administrador;
+GRANT ALL ON SCHEMA dominios, base, versioning, public,trocos_arquivo, euroboundaries, temp TO administrador;
+GRANT ALL ON ALL TABLES IN SCHEMA dominios, base, VERSIONING,trocos_arquivo, euroboundaries TO administrador;
+GRANT ALL ON ALL SEQUENCES IN SCHEMA dominios, base, VERSIONING,trocos_arquivo, euroboundaries TO administrador;
 GRANT editor, visualizador TO administrador WITH ADMIN OPTION;
 GRANT INSERT, SELECT, UPDATE, DELETE ON TABLE public.qgis_projects TO administrador WITH GRANT OPTION;
 
@@ -331,14 +369,20 @@ GRANT INSERT, SELECT, UPDATE, DELETE ON TABLE public.qgis_projects TO administra
 GRANT CONNECT, TEMPORARY ON DATABASE caop TO editor;
 GRANT USAGE ON SCHEMA dominios, base, VERSIONING, master TO editor;
 GRANT SELECT ON ALL TABLES IN SCHEMA dominios, base, VERSIONING, master TO editor;
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE base.cont_centroide_ea, base.fonte, base.cont_troco, base.lig_cont_troco_fonte, base.entidade_administrativa , base.municipio TO editor;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE 
+	base.cont_centroide_ea, base.ram_centroide_ea, base.raa_oci_centroide_ea, base.raa_cen_ori_centroide_ea,
+	base.fonte,
+	base.cont_troco, base.ram_troco, base.raa_cen_ori_troco, base.raa_oci_troco,
+	base.lig_cont_troco_fonte, base.lig_ram_troco_fonte, base.lig_raa_oci_troco_fonte, base.lig_raa_cen_ori_troco_fonte,
+	base.entidade_administrativa , base.municipio TO editor;
 GRANT SELECT, INSERT, TRUNCATE ON TABLE master.cont_poligonos_temp TO editor;
 GRANT SELECT, INSERT ON ALL TABLES IN SCHEMA VERSIONING TO editor;
 GRANT ALL ON ALL SEQUENCES IN SCHEMA VERSIONING TO editor;
+GRANT visualizador TO editor;
 GRANT SELECT ON TABLE public.qgis_projects TO editor;
 
 -- Permissões ao nivel do visualizador
 GRANT CONNECT ON DATABASE caop TO visualizador;
-GRANT USAGE ON SCHEMA dominios, base, VERSIONING TO visualizador;
-GRANT SELECT ON ALL TABLES IN SCHEMA dominios, base, VERSIONING, master TO visualizador;
+GRANT USAGE ON SCHEMA dominios, base, VERSIONING, trocos_arquivo TO visualizador;
+GRANT SELECT ON ALL TABLES IN SCHEMA dominios, base, VERSIONING, master, trocos_arquivo TO visualizador;
 GRANT SELECT ON TABLE public.qgis_projects TO visualizador;
