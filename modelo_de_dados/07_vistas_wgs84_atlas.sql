@@ -220,5 +220,3 @@ GRANT EXECUTE ON FUNCTION public.gerar_vistas_wgs84_layouts(text) TO administrad
 
 -- Exemplos de utilização:
 -- SELECT public.gerar_vistas_wgs84_layouts('CAOP2025'); -- schema de origem diferente
-
-
