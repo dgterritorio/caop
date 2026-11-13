@@ -198,7 +198,7 @@ Neste processo, deve-se usar a ferramentas de **Dividir elementos** específica 
 
 4. No painel **camadas** arrastar a(s) nova(s) camada(s) de forma a garantir que está acima de todas as outras.
 
-   ![Colocar camada de referência no topo das restantes](imagens/image-104.png)
+   ![Colocar camada de referência no topo das restantes](imagens/image-104.png "Colocar camada de referência no topo das restantes")
     
 5. Ainda no painel **Camadas** clicar com o botão direito do rato na camada de referência e escolher a opção **Aproximar à camada** (Zoom to Layers), para aproximarmos o projecto à área de interesse.
 
@@ -911,6 +911,26 @@ Assim, no futuro, para gerar o output para esta versão, podemos usar o nome da 
 
    ![Alt text](imagens/image-23.png)
 
+### Gerar tabelas de estatisticas
+
+### Gerar vistas de estatísticas (Admin)
+
+Tendo uma versão CAOP gerada num schema para todas as regiões, podemos criar as vistas com as estatísticas de áreas e número de unidades administrativas: `areas_freguesias`, `areas_municipios`, `areas_distritos`, `areas_pais` e `numero_divisoes_pais`.
+
+Para esse efeito foi criada uma função PgPlSQL na base de dados, que pode ser executada a partir de qualquer software cliente do PostgreSQL. **Esta operação requer permissões de Administrador**
+
+```sql
+SELECT gerar_vistas_estatisticas(<nome do schema>);
+```
+
+Nota: Para execução desta função é necessário que dentro do schema escolhido já existam os outputs CAOP das quatro regiões (`cont`, `ram`, `raa_oci` e `raa_cen_ori`).
+
+Por exemplo, para gerar as vistas de estatísticas no schema `caop2024`:
+
+```sql
+SELECT gerar_vistas_estatisticas('caop2024');
+```
+
 ### Gerar outputs em formato Inspire (Admin)
 
 Tendo uma versão CAOP finalizada, podemos criar outputs de acordo as normas inspire para que possam ser usados em serviços OGC.
@@ -967,7 +987,7 @@ SELECT gerar_outputs_euroboundaries('caop2024','v2024');
 
 No schema escolhido encontrão as tabelas `ebm_a`, `ebm_nam` e `ebm_nuts`.
 
-### Gerar layouts de impressão (Admin)
+## Layouts de impressão (Admin)
 
 Tendo uma versão CAOP finalizada, é possível imprimir alguns mapas usando o projecto QGIS `atlas_de_impressao`, guardado na base de dados, no schema `public`. Este projecto contém vários layouts de impressão:
 
@@ -1037,3 +1057,156 @@ Depois de executado o comando e refeitas as vistas:
     * NUTS: `A3_NUTS 1`, `A3_NUTS 2` e `A3_NUTS 3`
 
    ![alt text](imagens/image-154.png)
+
+## Análise de histórico dos troços
+
+Com frequência são pedidos esclarecimentos sobre a origem de um determinado limite da CAOP: desde quando existe, em que versões foi alterado e com base em que fontes. Para responder a estes pedidos foi criado o projecto QGIS `relatorios_de_trocos`, que reúne todas as versões da CAOP, desde a primeira até à actual, e várias formas de as visualizar.
+
+O processo de análise divide-se em três partes:
+
+1. Identificar as versões em que o limite foi alterado (tema **Time Controller - Categorias**);
+2. Imprimir layouts comparativos das versões em que existiram alterações;
+3. Obter as fontes associadas aos troços.
+
+### Organização do projecto
+
+No painel **Camadas**, as camadas estão organizadas nos seguintes grupos:
+
+* **Actual 2022 +** - troços e centroides das versões a partir de 2022, geridas no actual modelo de dados;
+* **Arquivo (2001 - 2021)** - troços e centroides das versões de 2008.1 a 2021 e polígonos das versões de 2001 a 2008 (para estas versões mais antigas apenas existem polígonos, representados só pelo contorno);
+* **basemaps** - imagens de fundo (Google Satélite, OpenStreetMap, ortoSat2023);
+* **Fonte e relacoes** - tabelas auxiliares com as fontes, versões e as relações entre troços e fontes.
+
+  ![alt text](imagens/image-39.png)
+
+O projecto tem dois temas de mapa principais, que mostram os dados de formas distintas:
+
+* **Time Controller - Categorias** - mostra apenas a versão correspondente a um determinado momento, permitindo "percorrer" as versões ao longo do tempo;
+* **Categorias** - permite ligar e desligar livremente as várias versões da CAOP, para as sobrepor e comparar.
+
+Existe ainda um terceiro tema, **Atlas versao anterior**, que é usado automaticamente pelo layout de comparação entre versões consecutivas e não precisa de ser activado manualmente.
+
+Em todos os temas e layouts, cada versão da CAOP tem sempre a mesma cor, tanto nos troços como nos centroides e polígonos, e as etiquetas são desenhadas com a cor da respectiva versão. Desta forma, é fácil reconhecer uma versão ao passar de um tema para outro ou ao comparar o mapa com os layouts impressos.
+
+Para alternar entre temas, no topo do painel **Camadas**, clicar no botão **Gerir temas do mapa** (ícone do olho) e escolher o tema pretendido.
+
+### Identificar alterações entre versões (Time Controller)
+
+01. Usando as ferramentas de navegação, ampliar o mapa à área de interesse (e.g. o limite sobre o qual foi pedido o esclarecimento).
+
+00. No botão **Gerir temas do mapa** do painel **Camadas**, activar o tema **Time Controller - Categorias**.
+
+    ![alt text](imagens/image-45.png)
+
+00. Abrir o painel do controlador temporal no menu **Ver > Painéis > Controlador Temporal** (ou carregando no botão com o ícone do relógio na barra **Navegação do mapa**).
+
+    ![alt text](imagens/image-47.png)
+
+00. No painel **Controlador Temporal**, clicar no botão **Ligar navegação animada temporal** (ícone do relógio com a seta) para activar a navegação no tempo. Depois clicar em **Set Full Range**, para garantir que todo intervalo de tempo é considerado.
+
+    ![alt text](imagens/image-59.png)
+
+00. Arrastar a barra do tempo, lentamente, da esquerda para a direita, observando os troços na área de interesse. A versão CAOP que está a ser mostrada em cada momento aparece no texto no canto inferior direito do mapa. Tomar nota das versões em que o limite muda de posição (ou aparece/desaparece).
+
+    ![alt text](imagens/image-60.png)
+
+### Imprimir comparações entre versões consecutivas (atlas)
+
+Identificadas as versões em que existiram alterações, podemos imprimir ou exportar mapas comparativos usando o layout **Comparação entre versões consecutivas (atlas)**. Este layout é um atlas com uma página por cada par de versões consecutivas (versão anterior VS versão seguinte), indicando no texto as versões comparadas e a respectiva data de publicação.
+
+O mapa do layout segue o tema **Atlas versao anterior**, pelo que em cada página são mostradas apenas as duas versões comparadas, independentemente do tema activo no mapa do QGIS. A versão anterior é desenhada com uma linha mais grossa e a versão seguinte com uma linha fina por cima, nas cores da respectiva versão. Assim, onde as duas versões coincidem vê-se a linha fina sobre a grossa, e onde o limite foi alterado as duas linhas aparecem separadas.
+
+01. No menu **Projecto > Composições**, abrir o layout **Comparação entre versões consecutivas (atlas)**.
+
+    ![alt text](imagens/image-61.png)
+
+00. Na barra de ferramentas **Atlas**, activar a pré-visualização do atlas (**Pré-visualizar Atlas**).
+
+    ![alt text](imagens/image-62.png)
+
+
+00. No **Painel Itens**,  seleccionar o elemento do mapa (map).
+
+![alt text](imagens/image-64.png)
+
+00. No painel **Propriedades do item**, clicar no botão **Definir a extensão do mapa para corresponder à extensão do enquadramento principal**, para que o mapa mostre a área de interesse do mapa do QGIS.
+
+    ![alt text](imagens/image-65.png)
+
+00. Se necessário, ajustar a posição do mapa com a ferramenta **Mover conteúdo do item**, clicar e arrastar para mover o interior. Ctrl + roda do rato para proximar e afastar.
+
+    ![alt text](imagens/image-66.png)
+
+00. No painel **Propriedades do item**, também pode ajustar directamente o valor da **Escala**.
+
+    ![alt text](imagens/image-67.png)
+
+
+00. Para exportar todas as comparações, na barra de ferramentas **Atlas**, usar os botões **Exportar Atlas como Imagens** ou **Exportar Atlas como PDF**.
+
+    ![alt text](imagens/image-68.png)
+
+00. Em alternativa, para exportar apenas as comparações onde existiram alterações (anotadas na secção anterior), navegar até à página respectiva com as setas da barra **Atlas** (ou escolhendo-a na lista de páginas) e usar os botões de exportação normais do layout (**Exportar como imagem** ou **Exportar como PDF**), que exportam apenas a página actual. 
+
+    ![alt text](imagens/image-69.png)
+
+
+    Exemplo de uma comparação entre duas versões consecutivas com alterações:
+
+    ![alt text](imagens/image-73.png)
+
+### Comparação livre de versões
+
+Em alternativa ao Time Controller, o tema **Categorias** permite ligar e desligar livremente as várias versões da CAOP no painel **Camadas**, para sobrepor quaisquer duas ou mais versões (não necessariamente consecutivas).
+
+Para imprimir o que estiver a ser mostrado no mapa do QGIS, usar o layout **Comparação livre de versões**. Tal como no layout anterior, seleccionar o elemento do mapa, usar o botão **Definir a extensão do mapa para corresponder à extensão do enquadramento principal**, ajustar a escala se necessário e exportar com **Exportar como imagem** ou **Exportar como PDF**.
+
+### Verificação das fontes
+
+Em ambas as camadas de troços `trocos_all_actual_wgs84` e `trocos_all_arquivo_wgs84` é possivel consultar para cada troço o conjunto de fontes que a justificam. Existem várias formas de o fazer. A mais directa será usar a ferramenta identificar elementos.
+
+00. Activar o tema **Categorias**.
+
+![alt text](imagens/image-76.png)
+
+00. Seleccionar uma das camadas de troços e ligar as versões que façam sentido.
+
+    ![alt text](imagens/image-77.png)
+
+00. Seleccionar a ferramenta Identificar Elementos e clicar por cima do troço desejado.
+
+    ![alt text](imagens/image-78.png)
+
+00. Nesta fase aparecerá o formulário de atributos do elemento, onde na base poderá consultar as fontes associadas ao troço.
+
+    ![alt text](imagens/image-79.png)
+
+
+Para facilitar a listagem das fontes de vários troços de uma vez, o projecto inclui duas ferramentas de processamento (modelos do projecto):
+
+* **Lista fontes dos troços seleccionados (2022+)** - para troços das versões actuais;
+* **Lista fontes dos troços seleccionados (2008.1 - 2021)** - para troços das versões de arquivo.
+
+01. No painel **Camadas**, seleccionar a camada de troços de interesse (e.g. `trocos_all_actual_wgs84` ou `trocos_all_arquivo_wgs84`) e, com uma ferramenta de selecção (e.g. **Selecionar por área**), seleccionar os troços de interesse.
+
+    ![alt text](imagens/image-80.png)
+
+00. Abrir a **Caixa de ferramentas de processamento** (menu **Processamento > Caixa de ferramentas**) e, em **Modelos do projecto**, fazer duplo clique na ferramenta respectiva (2022+ ou 2008.1 - 2021).
+
+    ![alt text](imagens/image-82.png)
+
+00. No diálogo da ferramenta, indicar a **Ligação à Base de Dados**. Clicar em **Executar**.
+
+    ![alt text](imagens/image-88.png)
+
+00. No final do processo, é adicionada ao projecto uma nova camada `SQL Layer` com a listagem de todas as fontes por troço. Pode abrir a tabela de atributos, para ver os resultados.
+
+    ![alt text](imagens/image-112.png)
+
+00. Depois pode seleccionar as linhas de interesse e copiar para, por exemplo colar numa folha de cálculo e formatar antes de colocar num email ou relatório.
+
+    ![alt text](imagens/image-103.png)
+
+    ![alt text](imagens/image-113.png)
+
+
