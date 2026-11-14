@@ -1,0 +1,1 @@
+pandoc guia_do_utilizador.md -f markdown-implicit_figures -o caop_guia_do_utilizador.pdf --lua-filter="columns.lua" --toc -V lang=pt
