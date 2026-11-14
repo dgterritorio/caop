@@ -206,7 +206,7 @@ Neste processo, deve-se usar a ferramentas de **Dividir elementos** específica 
 
 6. Mantendo a nova camada de dados activa no painel **Camadas**, carregar no **F7** para abrir o painel **Estilo da camada**. Escolher um estilo bem visível e que se demarque das restantes camadas
 
-   ![alt text](image-3.png)
+   ![alt text](imagens/image-155.png)
  
 7. No Painel **Camadas**, seleccionar a camada `Fonte` e ligar a edição da mesma.
 
@@ -218,7 +218,7 @@ Neste processo, deve-se usar a ferramentas de **Dividir elementos** específica 
 
 9. Preencha o formulário a informação relativa à nova fonte e clique em Ok.
 
-   ![Preencher formulário da nova fonte](image-7.png)
+   ![Preencher formulário da nova fonte](imagens/image-156.png)
 
    **Tipo** - Tipo de fonte, geralmente um diploma
    **Descrição** - Colocar o número e ano do diploma
