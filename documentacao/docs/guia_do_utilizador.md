@@ -182,7 +182,7 @@ Neste processo, deve-se usar a ferramentas de **Dividir elementos** específica 
 3. Adicionar uma nova fonte
 4. Adicionar ao projecto a camada temporaria com o novo troço
 5. Cortar o(s) troço(s) antigo(s) na junção com o novo e eliminar a secção do troço desnecessário
-6. Atribuir nova fonte aos troços alterados
+6. Atribuir a nova fonte a todos os troços resultantes (o novo troço e todos os que foram cortados), mantendo as fontes antigas
 
 #### Descrição passo a passo
 
@@ -309,7 +309,7 @@ Neste processo, deve-se usar a ferramentas de **Dividir elementos** específica 
 
     ![alt text](imagens/image-106.png)
 
-28. De seguida, vamos adicionar tanto ao novo troço como aos que foram cortados a fonte que criamos nos primeiros passos. Na **Barra de attributos** activar a ferramenta **Identificar elementos**.
+28. De seguida, vamos adicionar a fonte que criámos nos primeiros passos a **todos** os troços resultantes da alteração: o novo troço e todos os troços que foram cortados, incluindo as partes do troço original que não foram alteradas. As fontes antigas desses troços **nunca devem ser eliminadas**; a nova fonte é sempre acrescentada às existentes. Na **Barra de attributos** activar a ferramenta **Identificar elementos**.
 
     ![alt text](imagens/image-72.png)
 
@@ -321,7 +321,7 @@ Neste processo, deve-se usar a ferramentas de **Dividir elementos** específica 
 
     ![alt text](imagens/image-95.png)
 
-30. No formulário do troço, seleccionar o separador `Fontes`. Aqui podemos ver todas as fontes que contribuiram para o desenho deste troço, sem supresa, ainda não existe nenhuma fonte associada. Clicar no botão **Adicionar elemento filho**.
+30. No formulário do troço, seleccionar o separador `Fontes`. Aqui podemos ver todas as fontes que contribuíram para o desenho deste troço. No caso do novo troço ainda não existe nenhuma fonte associada; nos troços cortados aparecem as fontes do troço original, que devem ser mantidas. Clicar no botão **Adicionar elemento filho**.
 
     ![alt text](imagens/image-96.png) 
 
@@ -333,7 +333,7 @@ Neste processo, deve-se usar a ferramentas de **Dividir elementos** específica 
 
     ![alt text](imagens/image-98.png)
 
-32. Repetir os passos anteriores para todos os troços que foram afectados, nomeadamente aqueles que foram cortados.
+32. Repetir os passos anteriores para todos os troços resultantes da alteração, nomeadamente todos aqueles que foram cortados, mantendo sempre as fontes antigas.
 
 33. Só nos falta gravar as alterações na tabela `lig_troco_fonte`, que faz a ligação entre as fontes e os troços numa relação de N:M. No entanto, como eliminamos alguns elementos dos troços, teremos algumas linhas que não poderão ser gravadas e que terão de ser eliminadas. No painel **Camadas** clicar com o botão direito na camada lig_troco_fonte e selecionar o opção **Abrir tabela de atributos**.
 
@@ -367,7 +367,7 @@ Outra tipo de edição comum é a divisão da área de uma união de freguesias 
 * Se necessário criar nova fonte que justifique a alteração
 * Recuperar os centroides e entidades da versão 2012.1
 * Recuperar os troços existentes da versão caop 2012.1
-* Atribuir a nova fonte a todos os troços adicionados e alterados
+* Atribuir a nova fonte a todos os troços adicionados, cortados e que delimitam as novas freguesias, mantendo as fontes antigas
 * Eliminar os centroides antigos que representavam a união das freguesias
 * Eliminar a entidade administrativa da união das freguesias
 
@@ -559,7 +559,7 @@ De seguida, já podemos recuperar os troços que em 2012 delimitavam as freguesi
 
 **Adicionar fonte aos troços afectados**
 
-De seguida, vamos adicionar quer ao novo troço, quer a todos os troços que delimitam as novas freguesias, a fonte que criamos nos primeiros passos. 
+De seguida, vamos adicionar a fonte que criámos nos primeiros passos a **todos** os troços: aos novos troços, aos troços recuperados de 2012, aos troços que foram cortados e a todos os troços que delimitam as novas freguesias. As fontes antigas desses troços **nunca devem ser eliminadas**; a nova fonte é sempre acrescentada às existentes.
 
 01. Na **Barra de attributos** activar a ferramenta **Identificar elementos**.
 
@@ -585,7 +585,7 @@ De seguida, vamos adicionar quer ao novo troço, quer a todos os troços que del
 
     ![alt text](imagens/image-123.png)
 
-00. Como no caso da divisão de freguesias todos os troços vão sofrer alterações, nem que seja aos atributos entidade direita e entidade esquerda, devemos repetir os passos anteriores (X a X) para todos os troços que delimitam as novas freguesias, adicionando a nova fonte. Representadas na seguinte imagem todos os elementos seleccionados.
+00. Como no caso da divisão de freguesias todos os troços vão sofrer alterações, nem que seja aos atributos entidade direita e entidade esquerda, devemos repetir os passos anteriores para todos os troços que delimitam as novas freguesias, adicionando a nova fonte e mantendo as fontes antigas. Representadas na seguinte imagem todos os elementos seleccionados.
 
     ![alt text](imagens/image-124.png)
 
